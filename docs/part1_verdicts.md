@@ -1,25 +1,25 @@
-my verdicts - first read
-    
-#  | verdict | conf | why
-1  | legit | high | usual device, home, tiki 1M
-2  | fraud | med-high | not her device, same device on lan 17-20 + thao 8, ip 156.33.24x. location not that far
-3  | fraud | high | new device (again in #10), far from home, same spot as lan 17-20, 3M
-4  | fraud | med | new device used once, far away, ip same as minh #15
-5  | fraud | med-high | new device (uuid), same far spot as #3, ip 156.33.24x
-6  | fraud | med | new device once, weird far location, ip 173.166 like #4, 3.2M
-7  | fraud | med | new device, ip not seen elsewhere, chanel 3.5M, lat -92 impossible. weakest one
-8  | fraud | high | same device as #2 + lan, 20:42 right in the middle of lan's 20:31-20:50
-9  | cant tell (lean fraud) | low | location = home like #1 BUT new device, ip broken + starts 156.33, 5M biggest -> ask thao
-10 | fraud | high | same device as #3, ip 156.33.24x, far
-11 | legit | high | usual device, home, grab
-12 | legit | high | usual device, changi duty free = airport, he travels for work
-13 | legit | high | usual device, agoda hotel, same ip as #12 while location moved -> company vpn?
-14 | legit | high | usual device, back home, same ip as #11
-15 | legit | med | usual device, home, small netflix (subscription?), no complaint. but ip = thao #4 ??
-16 | legit | high | usual device, home, circle k
-17 | fraud | high | not her device (the one from thao), far, steam 10k = test
-18 | fraud | high | steam 10k again 2 min later
-19 | fraud | high | steam 20k, 3rd test
-20 | fraud | high | disputed, apple 4.8M right after the tests
-21 | legit | high | usual device, home, same ip as #16, coffee next morning
+# Part 1.1 — My verdicts (first read)
 
+| # | customer | verdict | confidence | why |
+|---|---|---|---|---|
+| 1 | Thao | legit | high | Usual device, home, 1M at Tiki. |
+| 2 | Thao | fraud | medium-high | Not her device — the same device appears on Lan's #17–20 and Thao's #8. IP in the 156.33.24x group. Location not that far from home. |
+| 3 | Thao | fraud | high | New device (appears again in #10). Far from home, same spot as Lan's #17–20. 3M. |
+| 4 | Thao | fraud | medium | New device, used only once. Far away. Same IP as Minh's #15. |
+| 5 | Thao | fraud | medium-high | New device (UUID). Same far-away spot as #3. IP in the 156.33.24x group. |
+| 6 | Thao | fraud | medium | New device, used only once. Odd, far-away location. IP starts with 173.166, like #4. 3.2M. |
+| 7 | Thao | fraud | medium | New device. IP not seen anywhere else. 3.5M at Chanel. Latitude −92 is impossible. Weakest of my fraud calls. |
+| 8 | Thao | fraud | high | Same device as #2 and Lan's rows. At 20:42 — right in the middle of Lan's 20:31–20:50 run. |
+| 9 | Thao | **can't tell** (leans fraud) | low | Location matches home, like #1. But: new device, a broken IP that starts with 156.33, and 5M is the biggest amount. → Ask Thao. |
+| 10 | Thao | fraud | high | Same device as #3. IP in the 156.33.24x group. Far from home. |
+| 11 | Minh | legit | high | Usual device, home, Grab. |
+| 12 | Minh | legit | high | Usual device. Changi Duty Free is an airport shop, and he travels for work. |
+| 13 | Minh | legit | high | Usual device, Agoda hotel booking. Same IP as #12 even though the location moved — company VPN? |
+| 14 | Minh | legit | high | Usual device, back home, same IP as #11. |
+| 15 | Minh | legit | medium | Usual device, home, small Netflix charge (subscription?), no complaint. But the IP is the same as Thao's #4 — unexplained. |
+| 16 | Lan | legit | high | Usual device, home, Circle K. |
+| 17 | Lan | fraud | high | Not her device (the one seen on Thao's account). Far from home. 10k on Steam — a test charge. |
+| 18 | Lan | fraud | high | Another 10k on Steam, 2 minutes later. |
+| 19 | Lan | fraud | high | 20k on Steam — the third test. |
+| 20 | Lan | fraud | high | Disputed by Lan. 4.8M at Apple right after the tests. |
+| 21 | Lan | legit | high | Usual device, home, same IP as #16. Coffee the next morning. |

@@ -1,18 +1,22 @@
-data checks
+# Part 1 — Data checks
 
-wrongs:
-#7 | lat -92.25 | lat must be -90..90 | verdict same, just no location
-#9 | ip 156.33.341.9 | 341 > 255 | typo of 156.33.241.9? -> keep cant tell
+## Clearly wrong values
+| # | field | value | problem | effect on the verdict |
+|---|---|---|---|---|
+| 7 | latitude | −92.25 | Latitude must be between −90 and 90. | None — the verdict stays; the location just can't be used. |
+| 9 | IP | 156.33.341.9 | 341 is above 255. Possibly a typo for 156.33.241.9. | Keeps #9 at "can't tell". |
 
-valid but odd:
-#3 | ip ends .0 | unusual for a device | no change
-#6 | gps -30.42,-131.57 | middle of the pacific, no shop there | ignore location
-#3,5,8,17-20 | same gps point again and again (~38.897,-77.037) | looks fake/default | no change
-#11-16,21 | coords with trailing zeros (10.776900) | city centre, not live gps? | no change
-#2 | lat 20.837 | typo for 10.837? can't prove | no change, device decides
+## Valid but odd
+| # | what | why it looks odd | effect on the verdict |
+|---|---|---|---|
+| 3 | IP ends in .0 | Unusual for a device. | No change. |
+| 6 | GPS −30.42, −131.57 | Middle of the Pacific — no shop there. | Location ignored. |
+| 3, 5, 8, 17–20 | The same GPS point again and again (≈ 38.897, −77.037) | Looks fake or like a default value. | No change. |
+| 11–16, 21 | Coordinates with trailing zeros (e.g. 10.776900) | Looks like a city-centre point, maybe not live GPS. | No change. |
+| 2 | Latitude 20.837 | Could be a typo for 10.837, but there's no way to prove it. | No change — the device decides. |
 
-not errors:
-- device ids mac vs uuid (#5,7,9) -> just a different format
-- #17 vs #18 same everything except time (20:31 / 20:33) -> not a duplicate
-- #20 ip .12 vs .11 -> same network
-- all times gmt+7 even abroad -> convert before calling an hour "unusual"
+## Not errors
+- **Device IDs:** MAC on most rows, UUID on #5, #7, #9 — just a different format.
+- **#17 vs #18:** identical except the time (20:31 vs 20:33) — not a duplicate.
+- **#20's IP ends in .12, #17–19 in .11** — same network.
+- **All times are GMT+7, even abroad** — convert before calling an hour "unusual".
