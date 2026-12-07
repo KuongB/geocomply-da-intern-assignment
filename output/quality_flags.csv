@@ -1,0 +1,3 @@
+tx_id,field,value,problem
+7,lat/lon,"-92.253425, -12.568422","latitude outside [-90, 90]"
+9,ip,156.33.341.9,not a valid IP address
