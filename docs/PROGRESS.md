@@ -10,7 +10,7 @@ Checklist and spec per phase. What to do in a session comes from the user's prom
 - Decided: amounts as integers; times kept in GMT+7.
 
 ## Phase 1 — Part 1 ✅
-- [x] Notes: `docs/part1_verdicts.md` (verdicts; "why" by eye + "what the code shows"), `docs/part1_data_checks.md`, `docs/part1_connections.md`
+- [x] Notes: `docs/part_1/part1_verdicts.md` (verdicts; "why" by eye + "what the code shows"), `docs/part_1/part1_data_checks.md`, `docs/part_1/part1_connections.md`
 - [x] `src/checks.py` — `check_lat_lon`, `check_ip`, `quality_flags`, `haversine_km`, `add_distance_speed` (km, hours, km_h from the customer's previous tx with valid GPS)
 - [x] `sql/shared_devices.sql` — devices used by more than one customer; runs on `data/geotech.duckdb`, also on its own (`duckdb data/geotech.duckdb -c ".read sql/shared_devices.sql"`)
 - [x] `src/main.py` — `build_database` (CSVs → fresh `data/geotech.duckdb`, same bytes every run), `run_sql`; writes `output/quality_flags.csv`, `output/travel.csv`, `output/shared_devices.csv`
@@ -20,7 +20,7 @@ Checklist and spec per phase. What to do in a session comes from the user's prom
 - Decided: #7's GPS is invalid, so #7 gets no speed and #8 is compared with #6.
 
 ## Phase 2 — Part 1 write-up
-- [ ] `APPENDIX.md` — 21-row verdict table from `docs/part1_verdicts.md` (verdict, confidence, evidence, data-error note)
+- [ ] `APPENDIX.md` — 21-row verdict table from `docs/part_1/part1_verdicts.md` (verdict, confidence, evidence, data-error note)
 - [ ] `WRITEUP.md` Part 1 — data errors and whether they change verdicts; connections ranked strong/weak; was the Minh freeze right; cite numbers from `output/`
 
 ## Phase 3 — Part 2
