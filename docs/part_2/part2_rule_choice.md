@@ -32,3 +32,20 @@ This can mislead the choice between A and B.
 - B only flags purchases above 3× the customer's average, the kind customers notice, so its frauds are more likely to be reported and its 36% is less affected. 
 - A flags transactions of any amount, so small frauds it catches may never be reported and are counted as false alarms: A's real precision may be higher than 10%.
 - The 200 total also comes from reports, so the real recall of both rules is uncertain. 
+
+# Part 2.2 Add a signal (draft)
+
+Signal: a device used by more than one customer. For each transaction, count the different customers who have used this device up to and including this transaction, and flag it if the count is more than 1. It uses only past rows, so it can run when the transaction happens, and it needs no threshold
+
+From Part 1: device A8:20:66:58:8D:41 was used on Thao's account (#2, #8) and Lan's (#17–20), the only device shared between customers. The signal flags #8 and #17–20. It does not flag #2, because when #2 happened only Thao had used the device
+
+Neither rule catches it:
+- Rule A compares IP country with GPS country; it does not look at devices. 
+- Rule B needs an amount above 3× the customer's average, which #8 (2,000,000 VND) and #17–19 (10,000–20,000 VND) do not meet. Its "new device" condition asks whether the device is new to this customer, not whether another customer has used it
+
+It wrongly flags an innocent customer when:
+- family members share a device
+- a device is used by many people: internet cafe, shop tablets, company devices
+- device IDs are not unique
+
+A fraud ring would adapt by using a different device, or a different device ID, for each victim. Then each device has only one customer and the signal flags nothing.
