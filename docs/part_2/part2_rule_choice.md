@@ -10,7 +10,7 @@ Rule A: precision 150/1,500 = 10%, recall 150/200 = 75%. But 1,500 alerts is fiv
 
 Rule B: precision 90/250 = 36%, recall 90/200 = 45%. All 250 alerts can be reviewed within the 300 limit, so all 90 frauds are found and the recall we actually get is 45%: three times as many frauds as A, with fewer reviews
 
-Both: review all of B, then use the remaining 50 reviews on A alerts that B did not flag. That adds about 0 to 5 frauds (10% of 50). Choosing neither would mean not using B, even though 36% of its alerts are fraud, compared with 0.4% of all transactions
+Both: review all of B, then use the remaining 50 reviews on A alerts that B did not flag. That adds about 2 to 5 frauds (10% of 50). Choosing neither would mean not using B, even though 36% of its alerts are fraud, compared with 0.4% of all transactions
 
 **My pick**: B, plus A for the remaining 50 reviews. A should not freeze cards on its own: 90% of its alerts, ~1,350 customers a day, are not fraud, and in Part 1 Minh's card was frozen although his transactions look like his own.
 

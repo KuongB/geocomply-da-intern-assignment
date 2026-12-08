@@ -14,7 +14,7 @@ Submission: public GitHub repo; README on how to run; code for Parts 1–2 with 
 1. Read `docs/PROGRESS.md` to see where the work stands.
 2. Combine it with what my prompt asks to decide what to do in this session. Briefly restate the task before starting.
 3. If information is missing or the request can be read more than one way → ask me. Do not guess.
-4. Read the notes in `docs/` or the assignment file only when the current task needs them: `docs/part_1/` (`part1_verdicts.md`, `part1_data_checks.md`, `part1_connections.md`) for Part 1; `docs/case_notes.md` for Parts 2–3.
+4. Read the notes in `docs/` or the assignment file only when the current task needs them: `docs/part_1/` (`part1_verdicts.md`, `part1_data_checks.md`, `part1_connections.md`) for Part 1; `docs/part_2/part2_rule_choice.md` for Part 2; `docs/case_notes.md` for Part 3 (its Part 2 section is older than the Part 2 draft).
 
 ## Role
 - You are an assistant. I am the analyst and I make the decisions.
@@ -44,7 +44,8 @@ sql/             shared_devices.sql (DuckDB)
 tests/           unit tests (pytest; pytest.ini adds src/ to the path)
 output/          result CSVs
 docs/            PROGRESS.md, ai_log.md, case_notes.md,
-                 part_1/ (part1_verdicts.md, part1_data_checks.md, part1_connections.md)
+                 part_1/ (part1_verdicts.md, part1_data_checks.md, part1_connections.md),
+                 part_2/ (part2_rule_choice.md: drafts for 2.1 and 2.2)
 WRITEUP.md       write-up + agent diagram (mermaid)
 APPENDIX.md      Part 1 verdict table
 ```

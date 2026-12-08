@@ -18,18 +18,25 @@ Checklist and spec per phase. What to do in a session comes from the user's prom
 - Results: invalid #7 (latitude), #9 (IP); km/h above 900 only on #3 (1,524), #9 (1,091), #21 (1,169); #13 = 509, #6 = 423; SQL → only A8:20 (Lan, Thao: 2, 8, 17–20). No verdict changed.
 - Decided: the 900 km/h line (airliner speed) is applied when reading the output, as a stated assumption.
 - Decided: #7's GPS is invalid, so #7 gets no speed and #8 is compared with #6.
+- Open (2026-12-08): `data/geotech.duckdb` was not byte-identical in 2 of 6 runs of `main.py`, so git may sometimes show it as changed.
 
 ## Phase 2 — Part 1 write-up
 - [ ] `APPENDIX.md` — 21-row verdict table from `docs/part_1/part1_verdicts.md` (verdict, confidence, evidence, data-error note)
 - [ ] `WRITEUP.md` Part 1 — data errors and whether they change verdicts; connections ranked strong/weak; was the Minh freeze right; cite numbers from `output/`
 
-## Phase 3 — Part 2
-- [ ] `src/signals.py`
-  - `rule_metrics(flagged, true_pos, total_fraud=200, capacity=300) -> dict` — precision, recall, reviewed = min(flagged, capacity), expected caught = reviewed × precision, effective recall
-  - `shared_device_signal(df) -> df` — point in time: distinct customers seen on this device **up to and including this tx** (no future data); flag if > 1
-- [ ] `tests/test_signals.py` — A: 10% / 75% / 30 caught; B: 36% / 45% / 90 caught; shared-device on a tiny synthetic table
-- [ ] Call `shared_device_signal` in `main.py`, write `output/shared_device_signal.csv`
-- [ ] `WRITEUP.md` Part 2 — rule choice, missing info, label bias, new signal (false positives + how a ring adapts)
+## Phase 3 — Part 2 (code ✅, draft ✅, write-up pending)
+- [x] Draft: `docs/part_2/part2_rule_choice.md` — 2.1 choose a rule (precision/recall at 300 reviews, missing info, customer-report labels), 2.2 add a signal (signal, why neither rule catches it, false positives, how a ring adapts)
+- [x] `src/signals.py` — `shared_device_signal(df)`: distinct customers seen on this device **up to and including this tx** (past rows only, no threshold); flag if > 1
+- [x] `tests/test_signals.py` (4 tests: one customer per device, second customer flagged, no future data, real data); 12/12 pass with Part 1
+- [x] `main.py` calls the signal and writes `output/shared_device_signal.csv`
+- [ ] `rule_metrics` not coded: the 2.1 numbers are worked by hand in the draft (decide: code it or drop it)
+- [ ] `WRITEUP.md` Part 2 — move the draft in and trim it (draft ≈ 490 + 230 words; Part 2's share of ~1,600 is ~400)
+- Results: the signal flags #8, #17–20; not #2 (when #2 happened only Thao had used A8:20).
+- Decided: rule B for analyst review, the remaining 50 reviews on A alerts; A should not freeze cards on its own.
+- Decided: signal = device used by more than one customer (no threshold; it is the link between the cases). Other candidates were tested on the 21 rows and not used.
+- Decided: no claims about rule A on our data (no IP country). 2.2 says B misses #8 and #17–19; whether B flags #20 depends on what "new device" means.
+- Open: 2.1 says "both" adds "0 to 5" frauds; the minimum is about 2, because at least 60 of A's 150 frauds are not in B.
+- Open: 2.1 "the case does not say how confirms fraud" is missing "GeoTech".
 
 ## Phase 4 — Part 3 (design only, no code)
 - [ ] Sentence-by-sentence review of the agent summary for #20
