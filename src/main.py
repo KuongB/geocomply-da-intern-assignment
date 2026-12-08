@@ -1,5 +1,7 @@
-"""Part 1 script: flag invalid values, compute distance and implied speed,
-and run the shared-device SQL query. Prints the results and saves them to output/.
+"""Part 1: flag invalid values, compute distance and implied speed,
+and run the shared-device SQL query.
+Part 2: the shared-device signal (past rows only).
+Prints the results and saves them to output/.
 
 Run from the repo root:  python src/main.py
 """
@@ -10,6 +12,7 @@ import duckdb
 import pandas as pd
 
 from checks import add_distance_speed, quality_flags
+from signals import shared_device_signal
 
 ROOT = Path(__file__).resolve().parent.parent
 TX_CSV = ROOT / "data" / "transactions.csv"
@@ -45,6 +48,8 @@ def main():
     build_database(DB_FILE)
     shared = run_sql(DB_FILE, SQL_FILE)
 
+    signal = shared_device_signal(tx)
+
     print("\n=== Invalid values ===")
     print(flags.to_string(index=False))
 
@@ -55,11 +60,16 @@ def main():
     print("(sql/shared_devices.sql on data/geotech.duckdb)")
     print(shared.to_string(index=False))
 
+    print("\n=== Part 2 signal: device used by more than one customer (past rows only) ===")
+    print(signal[signal["flag_shared_device"]].to_string(index=False))
+
     OUT.mkdir(exist_ok=True)
     flags.to_csv(OUT / "quality_flags.csv", index=False)
     travel.to_csv(OUT / "travel.csv", index=False)
     shared.to_csv(OUT / "shared_devices.csv", index=False)
-    print("\nSaved to output/: quality_flags.csv, travel.csv, shared_devices.csv")
+    signal.to_csv(OUT / "shared_device_signal.csv", index=False)
+    print("\nSaved to output/: quality_flags.csv, travel.csv, shared_devices.csv, "
+          "shared_device_signal.csv")
 
 
 if __name__ == "__main__":

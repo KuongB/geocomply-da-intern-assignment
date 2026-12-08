@@ -11,5 +11,19 @@ def shared_device_signal(df):
         tx_id, customer, time_gmt7, device_id,
         n_customers_on_device (int), flag_shared_device (bool).
     """
-    raise NotImplementedError
+    df = df.copy()
+    df["time"] = pd.to_datetime(df["time_gmt7"])  # all times are GMT+7
+    df = df.sort_values(["time", "tx_id"])  # tx_id breaks ties
+
+    customers_seen = {}  # device_id -> customers who have used it so far
+    counts = []
+    for _, tx in df.iterrows():
+        seen = customers_seen.setdefault(tx["device_id"], set())
+        seen.add(tx["customer"])
+        counts.append(len(seen))
+
+    result = df[["tx_id", "customer", "time_gmt7", "device_id"]].copy()
+    result["n_customers_on_device"] = counts
+    result["flag_shared_device"] = result["n_customers_on_device"] > 1
+    return result.sort_values("tx_id").reset_index(drop=True)
     
