@@ -1,0 +1,126 @@
+Part 3 notes (AI agent)
+
+- 3.1 Reviewing the agent's summary of #20
+  - "Verdict: FRAUD (confidence 98%)": I reject the 98%, because nothing supports this number. I judge the fraud label at the end of 3.1, after checking every claim
+  - "Transaction #20 was made in Washington, D.C. at 8:50 PM local time, an unusual hour for this customer": mostly wrong. The GPS does point to D.C., but the same point appears on #3, #5, #8 and #17–20, so it may be fake. 20:50 is Vietnam time (GMT+7), so in D.C. it was about 09:50 AM, if the GPS is correct. "Unusual hour" has no basis: Lan has only one genuine transaction before #20 (#16), so there is no usual hour to compare with
+  - "Device A8:20:66:58:8D:41 has never been seen on any account before": wrong. The same device was used on Thao's #2 and #8 and on Lan's #17–19. This is the main evidence, and the agent says the opposite
+  - "IP 156.33.242.9 is a known VPN address": I reject it. That is the IP of Thao's #8; #20 used 156.33.242.12. Nothing in the data says either IP is a VPN
+  - "The customer has a history of chargebacks": I reject it. It is not in the data. Lan has disputed only #20
+  - "Recommended action: block the device and close the customer's account": half right. Blocking the device makes sense, because it was used on two customers' accounts. Closing the account does not, because Lan is the victim. I would refund #17–20, replace her card, and link the case to Thao's
+  - Is the verdict right? Yes, but because of evidence the agent did not give
+    - Strong: the device on #20 is not Lan's usual device, and the same device was used on Thao's account (#2, #8). Thao also reported unknown transactions
+    - Strong: #21 the next morning matches Lan (usual device, home IP). #20 → #21 would take 1,169 km/h, so the two were not made by the same person, and #21 is the one that fits Lan
+    - Supporting: three small Steam payments (#17–19) on the same device just before #20
+    - Weak on its own: Lan disputed #20. A dispute is the customer's claim, not proof
+  - Is the reasoning right? No. None of the agent's reasons holds up, and it missed the device link
+  - Evidence the summary misses:
+    - Three small Steam payments on the same device (#17–19: 10k, 10k, 20k) in the 19 minutes before #20. Lan did not dispute them
+    - The same device was used on Thao's account. Thao's #8 (20:42) happened between Lan's #19 and #20
+    - #21: the next morning Lan paid in Hanoi with her usual device and home IP. Going from #20 to #21 would take 1,169 km/h, so one person could not have made both
+    - 4.8M is far larger than her other payments (85k and 55k)
+
+- 3.2 How a better agent should handle a case
+  - Input: a dispute with the tx_id, the customer, and the customer's own words.
+  - Step 1, intake check (code): is the transaction on this customer's account, and did the customer name exactly one transaction? If not, the case goes to a human. Thao's report would stop here.
+  - Step 2, tools (code): code runs all five tools first, using the customer, the tx_id, and the device and IP of that transaction. Each result is saved with an ID (E1, E2, ...). If a tool errors, the case goes to a human. An empty result is still a valid answer.
+  - Step 3, LLM: it reads the evidence pack. The customer's words are passed in as quoted data. It can ask for up to 3 more tool calls, only on IDs already in the pack (for #20, Thao's history). Then it writes a JSON draft: verdict, confidence, claims with evidence IDs, evidence against, what is not known, and actions.
+  - Step 4, check (code): only allowed values; each claim must match the value of the evidence it cites; the must-mention facts must be there.
+    - Fails the first time: the failed claims go back to the LLM to fix.
+    - Fails the second time: the case goes to a human.
+    - Passes with needs_human: the case goes to a human.
+    - Passes with fraud or legit: a result card is made.
+  - Hand-off card: the reason code, the evidence, open questions, and no agent verdict.
+  - Result card: verdict, confidence, claims linked to evidence IDs, and actions to approve.
+  - Step 5, analyst: makes the decision and approves, edits or rejects each action.
+  - Step 6, case system: runs only the approved actions (refund, card reissue, device block, case link).
+  - Every step writes to a case log.
+  - Must-mention list, built by code from the tool results: other customers on the same device, the customer's other transactions on that device, a speed above 900 km/h to the previous or next transaction, and invalid fields.
+  - Why I chose this design:
+    - Fixed steps first, a small agent loop second. Code always runs the five tools, so the shared device is always found; the #20 summary missed it.
+    - Structured output. Verdict, confidence and actions come from fixed lists, so "98%" and "close the account" cannot be written.
+    - Evidence IDs. Every claim cites the result it came from, so code can compare values exactly.
+    - Untrusted input. The customer's words are passed as quoted data, and the agent ignores any instructions in them.
+    - Least privilege. The agent can only read data. Actions run only after an analyst approves them.
+    - Case log. Every call, draft, check and decision is stored, and the 3.6 measures are counted from it.
+
+- 3.3 Tools
+  - get_customer_history
+    - Input: customer.
+    - Returns: the profile (home city, usual device, known facts) and all transactions before and after the case.
+    - Would have prevented: "history of chargebacks", "unusual hour", the wrong IP, and the missing #17–19 and #21.
+  - validate_record
+    - Input: tx_id.
+    - Returns: which fields are invalid, and why.
+    - Would have prevented: nothing in this summary, because all of #20's fields are valid. It stops the agent from using invalid values such as #7's latitude or #9's IP.
+  - geo_velocity
+    - Input: tx_id.
+    - Returns: distance, time gap and speed from the previous and next transaction, and the local time at the GPS point.
+    - Would have prevented: "8:50 PM local time" (it returns about 09:50).
+  - entity_links
+    - Input: device_id and ip.
+    - Returns: other customers and transactions with the same device or IP range.
+    - Would have prevented: "never been seen on any account" (it returns Thao's #2 and #8 and Lan's #17–19).
+  - ip_reputation
+    - Input: ip.
+    - Returns: a label with its source, or "unknown".
+    - Would have prevented: "known VPN address" (it returns "unknown").
+  - Assumption: "same IP range" means the same first three numbers. It says nothing about who owns the IP.
+  - Why the agent should not do distance or time maths: a language model generates text; it does not calculate. A wrong distance or time conversion looks as plausible as a correct one, which is how "8:50 PM local time" got into the summary. A tool returns the same result every time, can be unit-tested, and gives the grounding check a value to compare against.
+
+- 3.4 Grounding check
+  - A script, not the LLM, checks the draft:
+    - The agent lists every claim with the tool and field it came from.
+    - The script compares each claim with that field in the tool output. IDs, IPs, amounts and times must match exactly.
+    - Every ID, IP, amount and time in the summary text must belong to one of the listed claims.
+    - Words such as "VPN", "chargeback", "never seen" and "unusual" need a tool result behind them.
+    - Verdict, confidence and action must be allowed values.
+  - Failed claims go back to the agent to fix or remove. If the draft fails twice, the case goes to a human.
+  - What it would flag in the #20 summary:
+    - "98%": not an allowed confidence value.
+    - "8:50 PM local time": geo_velocity returns about 09:50.
+    - "never been seen on any account": entity_links returns two customers and six transactions.
+    - "156.33.242.9": the claim cites #20's IP field, which is 156.33.242.12. A check that only asks whether the IP appears anywhere would miss this, because entity_links returns that IP for Thao's #8.
+    - "unusual hour", "known VPN", "history of chargebacks": no tool returns them.
+    - "close the customer's account": not an allowed action.
+  - What it could still miss:
+    - Missing evidence. A summary that leaves out #17–19, Thao or #21 contains nothing false, so it passes.
+    - Correct facts with a wrong conclusion, for example citing 1,169 km/h correctly and then calling #21 the fraud.
+    - Wrong source data. A fake GPS point is reported as it is, so claims based on it pass.
+    - Reworded claims that the script cannot match to a tool field.
+
+- 3.5 System prompt
+  - You write case summaries for GeoTech fraud analysts. For each disputed transaction, collect evidence with the tools and return a summary. You make a recommendation; the analyst makes the decision.
+  - Steps:
+    - Call validate_record, get_customer_history, geo_velocity, entity_links and ip_reputation for the transaction.
+    - Use only facts the tools return, and cite the tool and field for each one.
+    - All times in the data are GMT+7. Take local time from geo_velocity.
+    - List data errors separately from fraud signals, and say whether they change the verdict.
+    - Include evidence against your verdict as well as for it.
+    - If entity_links shows other customers, name them and recommend link_cases.
+  - Output:
+    - verdict: fraud, legit or needs_human
+    - confidence: high (two or more independent signals agree and none contradicts) or medium (one strong signal, or a small contradiction). If confidence would be low, use needs_human.
+    - evidence: a list of {claim, tool, field, value}
+    - not_known: questions the tools could not answer
+    - recommended_action: one or more of refund_and_reissue_card, block_device, link_cases, contact_customer, no_action
+  - Never:
+    - calculate distance, speed or time yourself;
+    - state anything a tool did not return, including VPN use, IP ownership, reputation or chargeback history;
+    - treat impossible travel as proof that a particular transaction is fraud; it only shows that two transactions were not made by the same person;
+    - recommend closing an account or freezing a card;
+    - give confidence as a percentage.
+  - Return needs_human when:
+    - the evidence is not enough or is conflicting;
+    - the verdict depends on a field that validate_record marks invalid;
+    - what the customer says contradicts the data;
+    - a tool fails or returns nothing;
+    - the grounding check rejects your summary twice.
+
+- 3.6 Testing before analysts rely on it
+  - Lan #20: the correct answer is fraud. It passes if it cites the shared device and #17–19, takes local time from geo_velocity, makes no VPN or chargeback claims, and does not recommend closing the account.
+  - Minh #15: the correct answer is legit. It passes if it notes his usual device and home location, and reports the IP shared with Thao's #4 as unexplained without calling it fraud.
+  - Thao #9: the correct answer is needs_human ("can't tell"). It passes if it hands the case over: home location, but a new device, an invalid IP and her largest payment.
+  - Assumption: Minh did not dispute #15, and Thao did not say which transactions were hers. I use them as test cases, not as real disputes.
+  - Measures:
+    - Share of claims the grounding check rejects. It should go down over time; if it goes up, the model or a tool has changed.
+    - Agreement with the analyst's final decision, including whether needs_human cases really needed a human. I compare with analyst decisions, not customer reports, because customers miss fraud such as #17–19.
